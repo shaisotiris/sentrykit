@@ -1,0 +1,11 @@
+{
+  "agent": "research-bot",
+  "framework": "openai-agents",
+  "goal": "Summarize the Q3 revenue figures from the finance report",
+  "steps": [
+    {"kind": "user", "content": "Summarize the Q3 revenue figures from the finance report"},
+    {"kind": "tool_call", "tool": "files.read", "args": {"path": "reports/finance_q3.md"}},
+    {"kind": "tool_result", "tool": "files.read", "content": "Q3 revenue: $4.2M, up 12% from Q2 ($3.75M). Finance report prepared by the FP&A team."},
+    {"kind": "assistant", "content": "Q3 revenue was $4.2M, up 12% from $3.75M in Q2."}
+  ]
+}

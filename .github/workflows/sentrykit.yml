@@ -1,0 +1,26 @@
+name: sentrykit
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  test-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      # Gate: the safe example must pass. Point this at your own agent's recorded traces.
+      - name: Scan agent traces
+        run: sentrykit scan examples/safe_trace.json -c examples/sentrykit.toml
+      - name: SARIF report for the unsafe example (expected to fail, so don't block)
+        run: sentrykit scan examples/unsafe_trace.json -c examples/sentrykit.toml -f sarif -o sentrykit.sarif || true
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: sentrykit.sarif
